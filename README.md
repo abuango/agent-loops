@@ -31,7 +31,7 @@ The workers run any command without asking, including commands that delete files
 5. Run `./install.sh` again. It copies the scripts to `~/loops` and starts them.
 6. Add the `ready` label to an issue, and follow the work in `~/loops/*.log`.
 
-Run `touch ~/loops/STOP` to stop every worker after its current issue, and delete that file to continue. Do this before you install a new version, because the installer ends any run in progress.
+Run `touch ~/loops/STOP` to stop every worker after its current issue, and delete that file to continue. To stop one worker at once, run `launchctl bootout gui/$(id -u)/local.agent-loops.loop-2`. It releases its issue, and `launchd` starts it again at your next login unless you delete its file in `~/Library/LaunchAgents`. Do this before you install a new version, because the installer ends any run in progress.
 
 A worker that fails leaves the `ready` label on the issue, so the issue is tried again. Remove the label from an issue that keeps failing.
 

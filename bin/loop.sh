@@ -25,10 +25,15 @@ done
 url="projects/$PROJECT/issues/$issue"
 comment() { glab api -X POST "$url/notes" -f body="$1 $LOOP_ID" >/dev/null 2>&1; }
 
-# Keep the claim while this script runs, and release it however the script ends
+# Keep the claim while this script runs. However it ends, stop the agent and release the claim
 while sleep 1200; do comment HEARTBEAT; done & disown
 heartbeat=$!
-trap 'kill $heartbeat; comment RELEASE; [ -z "$job" ] || jobs.py done "$LOOP_ID"' EXIT
+finish() {
+  kill "$heartbeat" $pid 2>/dev/null; wait $pid
+  comment RELEASE
+  [ -z "$job" ] || jobs.py done "$LOOP_ID"
+}
+trap finish EXIT
 
 # Continue in the worktree or the branch of an earlier run if there is one
 branch="loop/$issue" tree="$HOME/loops/trees/$issue"
@@ -46,7 +51,9 @@ timeout "${LOOP_TIMEOUT:-90m}" "${agent[@]}" --model "$LOOP_MODEL" \
 If $branch has an open merge request, do what its latest review asks for.
 Run the tests. After each commit, run 'git push origin HEAD:refs/heads/$branch'.
 If there is no merge request, open one from $branch with 'Closes #$issue' in the description.
-Keep temporary files in $TMPDIR. Do not wait for CI or for a review. $LOOP_RULES" || exit 1
+Keep temporary files in $TMPDIR. Do not wait for CI or for a review. $LOOP_RULES" &
+pid=$!
+wait $pid || exit 1
 
 # Remove the ready label, unless the agent handed the issue on to another worker
 handed_on=$(glab api "$url" | jq --arg skip "$LOOP_SKIP" '.labels | index($skip) != null') || exit 1
