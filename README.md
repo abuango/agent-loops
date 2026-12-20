@@ -1,6 +1,6 @@
 # Agent loops
 
-Scripts that let coding agents take issues from a GitLab project, do them and open merge requests, on one Mac. The example setup has a Claude Opus worker, a worker on a local Qwen model and a Gemini worker in Antigravity.
+Scripts that let coding agents take issues from a GitLab project, do them and open merge requests. The scripts need macOS. The example setup has a Claude Opus worker, a worker on a local Qwen model and a Gemini worker in Antigravity.
 
 These are shortened versions of the scripts I run. The tests use a fake GitLab and fake agents. I also ran the supervisor and the reviewer once with real models on a small example. Try the scripts on a test project first.
 
