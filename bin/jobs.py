@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # jobs.py give loop-2 12 "what to do" | next loop-2 | done loop-2 | list
-import fcntl, json, pathlib, sys
+import fcntl, json, os, pathlib, sys
 
 command, *args = sys.argv[1:]
 path = pathlib.Path(__file__).with_name("jobs.json")
@@ -17,6 +17,8 @@ with path.open("r+") as file:
         jobs.remove(mine[0])
     elif command == "give":
         worker, issue, text = args[0], int(args[1]), args[2]
+        if worker not in os.environ["WORKERS"].split():
+            sys.exit(f"There is no worker called {worker}")
         if any(job["issue"] == issue for job in jobs):
             sys.exit(f"Issue {issue} already has a worker")
         jobs.append({"worker": worker, "issue": issue, "text": text})

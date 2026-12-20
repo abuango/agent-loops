@@ -1,6 +1,8 @@
 #!/bin/bash
 # Fake agent: commits and pushes if the prompt asks for it, otherwise prints $CLAUDE_OUT
 printf '%s\n' "$(basename "$0")" "$@" > "$HOME/agent.args"
+[ -z "$AGENT_SLEEP" ] || /bin/sleep "$AGENT_SLEEP"
+[ -z "$AGENT_LABEL" ] || glab api -X PUT "projects/$PROJECT/issues/$AGENT_LABEL" -f add_labels=large >/dev/null
 [ -z "$CLAUDE_FAIL" ] || { echo half > unfinished.txt; exit 1; }
 push=$(grep -oE "git push origin HEAD:[^']+" "$HOME/agent.args") || { echo "$CLAUDE_OUT"; exit 0; }
 echo work >> work.txt

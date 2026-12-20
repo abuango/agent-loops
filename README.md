@@ -27,11 +27,13 @@ The workers run any command without asking, including commands that delete files
 1. Install the tools with `brew install glab jq coreutils`, and [Claude Code](https://code.claude.com/docs).
 2. Sign in to both with `glab auth login` and `claude`.
 3. Run `./install.sh` once to create `config.sh`, and fill it in.
-4. Edit the files in `loops/`. Each one describes a worker, and `WORKERS` in `config.sh` lists the ones to start.
+4. Edit the files in `loops/`. Each one describes a worker, and `WORKERS` in `config.sh` lists the ones to start. Begin with `loop-1`. Add `loop-2` after you set up the local model, and `loop-3` if you have Antigravity's `agy` command.
 5. Run `./install.sh` again. It copies the scripts to `~/loops` and starts them.
 6. Add the `ready` label to an issue, and follow the work in `~/loops/*.log`.
 
 Run `touch ~/loops/STOP` to stop every worker after its current issue, and delete that file to continue. Do this before you install a new version, because the installer ends any run in progress.
+
+A worker that fails leaves the `ready` label on the issue, so the issue is tried again. Remove the label from an issue that keeps failing.
 
 Each issue keeps its worktree in `~/loops/trees`, and you can remove it with `git worktree remove` after the merge request is merged. That command also deletes files that git ignores, such as `.env`, so copy anything you need first.
 

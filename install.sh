@@ -27,7 +27,8 @@ start() {  # start <name> <seconds> <script> [argument]
 </plist>
 PLIST
   launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
-  launchctl bootstrap "gui/$(id -u)" "$file"
+  launchctl bootstrap "gui/$(id -u)" "$file" 2>/dev/null ||
+    { sleep 5; launchctl bootstrap "gui/$(id -u)" "$file"; }  # the old copy may still be stopping
 }
 
 for id in $WORKERS; do start "$id" 300 loop.sh "$id"; done

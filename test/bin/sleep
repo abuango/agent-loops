@@ -1,0 +1,4 @@
+#!/bin/bash
+# Shortens the 20 minutes between heartbeats when a test asks for it
+[ -n "$FAST" ] && [ "$1" = 1200 ] && set -- 0.4
+exec /bin/sleep "$@"

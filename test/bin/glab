@@ -3,9 +3,6 @@
 import fcntl, json, os, random, re, sys, time
 
 args, method, fields, path = sys.argv[2:], "GET", {}, ""
-if os.environ.get("GLAB_DOWN"):
-    print('{"message": "500"}')
-    sys.exit(1)
 while args:
     arg = args.pop(0)
     if arg == "-X":
@@ -16,6 +13,9 @@ while args:
     else:
         path = arg.split("?")[0].split("/", 2)[2]
         query = arg
+if os.environ.get("GLAB_DOWN") or os.environ.get("GLAB_FAIL") == method:
+    print('{"message": "500"}')
+    sys.exit(1)
 time.sleep(random.random() * 0.05)
 db = os.environ["FAKE_DB"]
 with open(db + ".lock", "w") as lock:
