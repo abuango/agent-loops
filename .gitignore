@@ -1,0 +1,3 @@
+config.sh
+test/run.*/
+.DS_Store

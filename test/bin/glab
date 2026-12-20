@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Fake `glab api`, backed by a JSON file. A lock makes note ids rise as they do in GitLab."""
+import fcntl, json, os, random, re, sys, time
+
+args, method, fields, path = sys.argv[2:], "GET", {}, ""
+if os.environ.get("GLAB_DOWN"):
+    print('{"message": "500"}')
+    sys.exit(1)
+while args:
+    arg = args.pop(0)
+    if arg == "-X":
+        method = args.pop(0)
+    elif arg == "-f":
+        key, value = args.pop(0).split("=", 1)
+        fields[key] = value
+    else:
+        path = arg.split("?")[0].split("/", 2)[2]
+        query = arg
+time.sleep(random.random() * 0.05)
+db = os.environ["FAKE_DB"]
+with open(db + ".lock", "w") as lock:
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    data = json.load(open(db))
+    issues, mrs, notes = (data.setdefault(k, {}) for k in ("issues", "merge_requests", "notes"))
+    note = re.match(r"(.+)/notes$", path)
+    one = re.match(r"(issues|merge_requests)/(\d+)$", path)
+    if note and method == "POST":
+        last = max([n["id"] for thread in notes.values() for n in thread] + [0])
+        out = {"id": last + 1, "body": fields["body"],
+               "created_at": time.strftime("%Y-%m-%dT%H:%M:%S.360Z", time.gmtime())}
+        notes.setdefault(note[1], []).append(out)
+    elif note:
+        out = notes.get(note[1], [])[::-1][:100]
+    elif one and method == "PUT":
+        out = data[one[1]][one[2]]
+        labels = set(out["labels"]) - {fields.get("remove_labels")} | {fields.get("add_labels")}
+        out["labels"] = sorted(labels - {None})
+    elif one:
+        out = data[one[1]][one[2]]
+    elif method == "POST":
+        data.setdefault("opened", []).append(fields["title"])
+        out = {}
+    elif path == "issues":
+        out = [dict(v, iid=int(k)) for k, v in issues.items() if "ready" in v["labels"]]
+    else:
+        out = [dict(v, iid=int(k)) for k, v in mrs.items()]
+    json.dump(data, open(db, "w"))
+print(json.dumps(out))
